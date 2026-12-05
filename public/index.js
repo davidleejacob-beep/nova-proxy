@@ -38,7 +38,7 @@ function setupStomp() {
 	if (!stompReady) {
 		stompReady = (async () => {
 			stompCtl = new StompController({
-				serviceworker: StompController.register("/stomp/"),
+				serviceworker: await StompController.register("/stomp/"),
 				transport: { module: "/epoxy/index.mjs", options: [{ wisp: wispUrl() }] },
 				directory: "/stomp/",
 				codec: "xor",
