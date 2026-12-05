@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NOVA</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="index.css" />
+  <style>
+    :root {
+      --bg: #020503;
+      --panel: #06100a;
+      --line: #0f3a22;
+      --green: #38f28a;
+      --green-dim: #1f9a58;
+      --text: #b9f5d3;
+      --muted: #5f8f74;
+      --warn: #ff5d5d;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    html body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(56, 242, 138, 0.13) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+      font-family: var(--mono);
+    }
+    html body #app {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 24px 28px;
+      text-align: left;
+      background: none;
+    }
+    .nv-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nv-bar b { color: var(--green); letter-spacing: 0.4em; font-weight: 600; }
+    .nv-engine { background: none; border: 1px solid var(--line); color: var(--green); font: inherit; padding: 2px 8px; cursor: pointer; }
+    .nv-engine:hover, .nv-engine:focus-visible { border-color: var(--green); outline: 0; }
+    .nv-logo { display: block; width: min(100%, 400px); height: auto; margin: 34px 0 12px; }
+    .nv-tag { margin: 0 0 8px; font-size: 24px; color: var(--green); }
+    .nv-sub { margin: 0 0 26px; font-size: 14px; color: var(--muted); }
+    #sj-form { margin: 0; }
+    .nv-cmd {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 20px;
+      border: 2px solid var(--green-dim);
+      background: var(--panel);
+    }
+    .nv-cmd:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(56, 242, 138, 0.15); }
+    .nv-cmd .nv-prompt { color: var(--green); font-size: 22px; }
+    #sj-address {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: 20px var(--mono);
+    }
+    #sj-address::placeholder { color: var(--muted); }
+    .nv-enter { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    #sj-error { margin-top: 12px; color: var(--warn); font-size: 14px; }
+    #sj-error-code {
+      margin: 8px 0 0;
+      padding: 0;
+      color: var(--warn);
+      font: 12px var(--mono);
+      white-space: pre-wrap;
+      background: none;
+      border: 0;
+    }
+    .nv-section { margin-top: 36px; }
+    .nv-section h2 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .nv-section h2 small { letter-spacing: 0.05em; text-transform: none; color: var(--muted); font-size: 13px; }
+    .nv-section h2::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+    .nv-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .nv-tile {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 0;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font: 15px var(--mono);
+      cursor: pointer;
+    }
+    .nv-tile i {
+      font-style: normal;
+      padding: 1px 6px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .nv-tile:hover, .nv-tile:focus-visible { border-color: var(--green); color: var(--green); outline: 0; }
+    .nv-note { margin: 28px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    #wisp-banner {
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 1px solid var(--warn);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+    }
+    #wisp-banner a, footer a { color: var(--green); }
+    footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    footer p { margin: 0; }
+    @media (max-width: 560px) {
+      html body #app { padding: 24px 16px; }
+      .nv-enter { display: none; }
+      #sj-address { font-size: 17px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .nv-tile { transition: border-color 0.12s, color 0.12s; }
+    }
+  </style>
+  <script src="config.js"></script>
+  <script src="/scram/scramjet.all.js"></script>
+  <script src="/baremux/index.js"></script>
+  <script src="/uv/uv.bundle.js"></script>
+  <script src="/uv-config.js"></script>
+  <script src="register-sw.js" defer></script>
+  <script src="search.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <div class="nv-bar">
+      <b>NOVA</b>
+      <span>engine: <button type="button" id="nv-engine" class="nv-engine" title="Switch engine">scramjet</button></span>
+    </div>
+
+    <svg class="nv-logo" viewBox="0 0 316 96" role="img" aria-label="Nova" shape-rendering="crispEdges">
+<defs><path id="px" d="M0 0h20v10h-20zM50 0h20v10h-20zM90 0h50v10h-50zM160 0h20v10h-20zM210 0h20v10h-20zM250 0h50v10h-50zM0 10h30v10h-30zM50 10h20v10h-20zM80 10h70v10h-70zM160 10h20v10h-20zM210 10h20v10h-20zM240 10h70v10h-70zM0 20h40v10h-40zM50 20h20v10h-20zM80 20h20v10h-20zM130 20h20v10h-20zM160 20h20v10h-20zM210 20h20v10h-20zM240 20h20v10h-20zM290 20h20v10h-20zM0 30h40v10h-40zM50 30h20v10h-20zM80 30h20v10h-20zM130 30h20v10h-20zM160 30h20v10h-20zM210 30h20v10h-20zM240 30h20v10h-20zM290 30h20v10h-20zM0 40h20v10h-20zM30 40h40v10h-40zM80 40h20v10h-20zM130 40h20v10h-20zM160 40h20v10h-20zM210 40h20v10h-20zM240 40h70v10h-70zM0 50h20v10h-20zM40 50h30v10h-30zM80 50h20v10h-20zM130 50h20v10h-20zM160 50h20v10h-20zM210 50h20v10h-20zM240 50h70v10h-70zM0 60h20v10h-20zM40 60h30v10h-30zM80 60h20v10h-20zM130 60h20v10h-20zM170 60h20v10h-20zM200 60h20v10h-20zM240 60h20v10h-20zM290 60h20v10h-20zM0 70h20v10h-20zM50 70h20v10h-20zM80 70h70v10h-70zM170 70h50v10h-50zM240 70h20v10h-20zM290 70h20v10h-20zM0 80h20v10h-20zM50 80h20v10h-20zM90 80h50v10h-50zM180 80h30v10h-30zM240 80h20v10h-20zM290 80h20v10h-20z"/><clipPath id="nv-clip"><use href="#px"/></clipPath></defs>
+<use href="#px" x="6" y="6" fill="#0c7a40"/>
+<use href="#px" fill="#38f28a"/>
+<g clip-path="url(#nv-clip)" fill="#020503" opacity="0.6"><rect x="0" y="0" width="316" height="1.5"/><rect x="0" y="3" width="316" height="1.5"/><rect x="0" y="6" width="316" height="1.5"/><rect x="0" y="9" width="316" height="1.5"/><rect x="0" y="12" width="316" height="1.5"/><rect x="0" y="15" width="316" height="1.5"/><rect x="0" y="18" width="316" height="1.5"/><rect x="0" y="21" width="316" height="1.5"/><rect x="0" y="24" width="316" height="1.5"/><rect x="0" y="27" width="316" height="1.5"/><rect x="0" y="30" width="316" height="1.5"/><rect x="0" y="33" width="316" height="1.5"/><rect x="0" y="36" width="316" height="1.5"/><rect x="0" y="39" width="316" height="1.5"/><rect x="0" y="42" width="316" height="1.5"/><rect x="0" y="45" width="316" height="1.5"/><rect x="0" y="48" width="316" height="1.5"/><rect x="0" y="51" width="316" height="1.5"/><rect x="0" y="54" width="316" height="1.5"/><rect x="0" y="57" width="316" height="1.5"/><rect x="0" y="60" width="316" height="1.5"/><rect x="0" y="63" width="316" height="1.5"/><rect x="0" y="66" width="316" height="1.5"/><rect x="0" y="69" width="316" height="1.5"/><rect x="0" y="72" width="316" height="1.5"/><rect x="0" y="75" width="316" height="1.5"/><rect x="0" y="78" width="316" height="1.5"/><rect x="0" y="81" width="316" height="1.5"/><rect x="0" y="84" width="316" height="1.5"/><rect x="0" y="87" width="316" height="1.5"/><rect x="0" y="90" width="316" height="1.5"/><rect x="0" y="93" width="316" height="1.5"/></g>
+</svg>
+    <p class="nv-tag">&gt; go anywhere.</p>
+    <p class="nv-sub">scramjet + ultraviolet + stomp &middot; built-in relay &middot; quick launch</p>
+
+    <div id="wisp-banner" class="wisp-banner" style="display:none;">
+      <p>No Wisp server configured. The proxy will not work without one.</p>
+      <details>
+        <summary>How to configure</summary>
+        <p>Edit <code>config.js</code> and set <code>WISP_URL</code> to your Wisp WebSocket server address (e.g. <code>wss://your-server.com/wisp/</code>).</p>
+        <p>You can run a Wisp server using <a href="https://github.com/MercuryWorkshop/wisp-js" target="_blank" rel="noopener">wisp-js</a> or deploy the full Node.js server from this repo.</p>
+      </details>
+    </div>
+
+    <form id="sj-form">
+      <input id="sj-search-engine" value="https://www.google.com/search?q=%s" type="hidden" />
+      <label class="nv-cmd" for="sj-address">
+        <span class="nv-prompt">$</span>
+        <input id="sj-address" type="text" placeholder="type a url or a search" autocomplete="off" autofocus />
+        <span class="nv-enter">ENTER to launch</span>
+      </label>
+    </form>
+    <div id="sj-error" class="error"></div>
+    <pre id="sj-error-code" class="error-code"></pre>
+
+    <div class="nv-section">
+      <h2>quick launch <small>12 targets</small></h2>
+      <div class="nv-grid" id="nv-tiles">
+        <button type="button" class="nv-tile" data-url="https://play.geforcenow.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg> GeForce NOW <i>1</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.youtube.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l4.5 2.5-4.5 2.5z"/></svg> YouTube <i>2</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.twitch.tv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v11l-4 4h-4l-3 3v-3H4z"/><path d="M10 9v4M15 9v4"/></svg> Twitch <i>3</i></button>
+        <button type="button" class="nv-tile" data-url="https://discord.com/app"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 12h3M9.5 10.5v3"/></svg> Discord <i>4</i></button>
+        <button type="button" class="nv-tile" data-url="https://open.spotify.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6-.8 9 .8M8 12.5c2.5-.7 5-.5 7.5.8M8.5 15.3c2-.5 4-.3 6 .6"/></svg> Spotify <i>5</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.tiktok.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.5a3.5 3.5 0 11-3.5-3.5M14 4c.5 2.5 2 3.8 4.5 4"/></svg> TikTok <i>6</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.reddit.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="9.5" cy="12.5" r=".8"/><circle cx="14.5" cy="12.5" r=".8"/><path d="M9.5 15.5c1.5 1 3.5 1 5 0"/></svg> Reddit <i>7</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.roblox.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg> Roblox <i>8</i></button>
+        <button type="button" class="nv-tile" data-url="https://1v1.lol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg> 1v1.LOL <i>9</i></button>
+        <button type="button" class="nv-tile" data-url="https://krunker.io"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="2"/></svg> Krunker <i>0</i></button>
+        <button type="button" class="nv-tile" data-url="https://www.coolmathgames.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> Cool Math</button>
+        <button type="button" class="nv-tile" data-url="https://soundcloud.com"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15v-3M8 16V9M11 17V7M14 17V10M17 16v-4M20 15v-2"/></svg> SoundCloud</button>
+      </div>
+      <p class="nv-note">GeForce NOW may open its login page, but game streams use a connection type web proxies can't carry, so the stream itself will likely fail.</p>
+    </div>
+
+    <footer>
+      <p>
+        Powered by
+        <a href="https://github.com/MercuryWorkshop/scramjet" target="_blank" rel="noopener">Scramjet</a>
+        and
+        <a href="https://github.com/MercuryWorkshop" target="_blank" rel="noopener">Mercury Workshop</a>
+      </p>
+    </footer>
+  </div>
+
+  <div id="sj-frame-wrapper" class="frame-wrapper">
+    <div class="browser-bar">
+      <div class="nav-buttons">
+        <button id="sj-back" class="nav-btn" title="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="sj-forward" class="nav-btn" title="Forward">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <button id="sj-reload" class="nav-btn" title="Reload">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        </button>
+        <button id="sj-home" class="nav-btn" title="Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+        </button>
+      </div>
+      <div id="sj-frame-url" class="frame-url"></div>
+      <button id="sj-close" class="nav-btn close-btn" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <iframe id="sj-frame" class="frame"></iframe>
+  </div>
+
+  <script src="index.js" defer></script>
+  <script>
+    // Quick-launch tiles: fill the address box and submit the existing form,
+    // so the original Scramjet code in index.js handles the navigation.
+    (function () {
+      var form = document.getElementById("sj-form");
+      var input = document.getElementById("sj-address");
+      function launch(url) {
+        input.value = url;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+      document.getElementById("nv-tiles").addEventListener("click", function (e) {
+        var t = e.target.closest(".nv-tile");
+        if (t) launch(t.getAttribute("data-url"));
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.target === input || e.ctrlKey || e.metaKey || e.altKey) return;
+        var tiles = document.querySelectorAll(".nv-tile");
+        var i = e.key === "0" ? 9 : parseInt(e.key, 10) - 1;
+        if (i >= 0 && i < 10 && tiles[i]) launch(tiles[i].getAttribute("data-url"));
+      });
+    })();
+  </script>
+</body>
+</html>
