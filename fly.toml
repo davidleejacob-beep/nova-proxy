@@ -1,12 +1,8 @@
-# fly.toml app configuration file generated for nova-proxy-fdk2gq on 2026-12-05T21:17:49Z
-#
-# See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
-
 app = 'nova-proxy-fdk2gq'
-primary_region = 'iad'
+primary_region = 'fra'
 
 [build]
+
 [http_service]
   internal_port = 8080
   force_https = true
@@ -16,6 +12,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
